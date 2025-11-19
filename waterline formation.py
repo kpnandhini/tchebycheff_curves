@@ -12,7 +12,7 @@ def find_intersections(line_point, line_vec, boundaries):
     # boundaries: [keel_y, deck_y, left_x, right_x]
     pass # Implementation needed: Geometry for intersection calculation
 
-def draw_waterlines(angles, yf, boundaries):
+def draw_waterlines(angles, Yf, boundaries):
     # Initialize origin points/line for W0L0 and its direction
     CF = np.array([0.0, 0.0])  # Initial centre of flotation, can be updated for actual coordinates.
     W0_dir = np.array([1.0, 0.0])  # Assume initial waterline is along x-axis
@@ -25,7 +25,7 @@ def draw_waterlines(angles, yf, boundaries):
         aux_line_points = [CF, CF + aux_dir * 10]
         
         # Step 2: Shift auxiliary waterline by yf/2 along previous waterline direction
-        shifted_CF = CF + W0_dir * (yf / 2)
+        shifted_CF = CF + W0_dir * (Yf / 2)
         # Draw main waterline (operating) through shifted_CF with aux_dir
         main_line_points = [shifted_CF, shifted_CF + aux_dir * 10]
         
