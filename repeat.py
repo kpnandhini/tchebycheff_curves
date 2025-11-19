@@ -174,21 +174,38 @@ def yf_calculation(a_arr, b_arr):
     Yf = II / (2 * I)
     IV = 2* Yf
 
-    # ---- V: Ix = (III/3)*152.256/12 (152.256 = total length, check your context!) ----
-    LEMMA = 152.256  # Length or scaling factor; update as required for your vessel!        
-    Ix = (III / 3) * LEMMA / 12
-
+    # ---- V: Ix = (III/3)*lwl ----
+    selected_wl = waterlines[selection - 1]
+    # Filter DataFrame for points at this waterline
+    wl_data = data_df[data_df['z'] == selected_wl]
+    x_positions = wl_data['x']
+    lwl_length = x_positions.max() - x_positions.min()
+    Ix = (III / 3) * lwl_length / 12
+    
     # ---- VI: Icorr = DI = (DL)*(I)*(IV)**2 ----
     # DL = distance between stations; for uniform spacing:
-    DL = LEMMA / 12
+    DL = lwl_length / 12
     Icorr = DL * I * (IV)**2  # type: ignore # but IV = II/I above, so IV is just II/I
-
+    
     # ---- VII: Ix0 = Ix - Icorr ----
     Ix0 = Ix - Icorr
-
+    
     # ---- VIII: BM = Ix0 / Delta ----
-    Delta = 1300  # Example displacement—replace with your actual value
-    BM = Ix0 / Delta
+    # Get breadth (maximum |y| for selected waterline)
+    wl_data = data_df[data_df['z'] == selected_wl]
+    breadth = 2*wl_data['y'].abs().max()
+    # Get block coefficient from user
+    while True:
+        try:
+            block_coefficient = float(input("Enter the block coefficient of the vessel: "))
+            break
+        except ValueError:
+            print("Invalid input. Please enter a numeric value.")
+    # Calculate displacement
+    displacement = lwl_length * selected_wl * breadth * block_coefficient
+    print(f"\nVessel Displacement at waterline z={selected_wl:.3f}: {displacement:.3f} cubic meters")
+    
+    BM = Ix0 / displacement
 
     print("Step I  (Σ(a+b))    = ", I)
     print("Step II (Σ(a^2-b^2)) = ", II)
@@ -280,3 +297,4 @@ def yf_calculation(a_arr, b_arr, LEMMA = float(input("lemma = ?")), Delta = floa
 
 a_arr, b_arr = calculate_a_b(body_plan_data, labels, waterlines, intersection_z)
 Yf = yf_calculation(a_arr, b_arr)
+
