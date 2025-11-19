@@ -169,3 +169,4 @@ ax.set_aspect('equal', 'box')
 print("\na values (distances from CoF):", a_list)
 print("b values (distances from CoF):", b_list)
 plt.show()
+
